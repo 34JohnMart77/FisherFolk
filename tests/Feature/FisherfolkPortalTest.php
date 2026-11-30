@@ -6,6 +6,9 @@ use App\Models\User;
 use Database\Seeders\AdminUserSeeder;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
+use Laravel\Socialite\Contracts\Provider;
+use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\User as SocialiteUser;
 
 test('sign in and registration pages are available for the correct portals', function () {
     $this->get('/login')
@@ -97,6 +100,78 @@ test('login portals accept email credentials only for their own account role', f
         'password' => 'AdminPassword123!',
     ])->assertRedirect(route('admin.dashboard'));
     $this->assertAuthenticatedAs($admin);
+});
+
+test('a fisherfolk can link an existing account with google sign in', function () {
+    $client = User::factory()->create([
+        'email' => 'client@example.com',
+    ]);
+    $socialAccount = new SocialiteUser;
+    $socialAccount->id = 'google-account-123';
+    $socialAccount->email = $client->email;
+    $provider = Mockery::mock(Provider::class);
+    $provider->shouldReceive('user')->once()->andReturn($socialAccount);
+    Socialite::shouldReceive('driver')->once()->with('google')->andReturn($provider);
+
+    $this->get(route('social.callback', ['provider' => 'google']))
+        ->assertRedirect(route('dashboard'));
+
+    $this->assertAuthenticatedAs($client);
+    $this->assertDatabaseHas('users', [
+        'id' => $client->id,
+        'google_id' => 'google-account-123',
+    ]);
+});
+
+test('social sign in cannot authenticate an administrator account', function () {
+    $admin = User::factory()->create([
+        'email' => 'admin@example.com',
+    ]);
+    $admin->forceFill([
+        'role' => User::ROLE_ADMIN,
+        'facebook_id' => 'facebook-account-456',
+    ])->save();
+    $socialAccount = new SocialiteUser;
+    $socialAccount->id = 'facebook-account-456';
+    $socialAccount->email = $admin->email;
+    $provider = Mockery::mock(Provider::class);
+    $provider->shouldReceive('user')->once()->andReturn($socialAccount);
+    Socialite::shouldReceive('driver')->once()->with('facebook')->andReturn($provider);
+
+    $this->get(route('social.callback', ['provider' => 'facebook']))
+        ->assertRedirect(route('login'))
+        ->assertSessionHas('social_error');
+
+    $this->assertGuest();
+});
+
+test('social sign in does not create an unregistered client account', function () {
+    $socialAccount = new SocialiteUser;
+    $socialAccount->id = 'google-account-789';
+    $socialAccount->email = 'new-client@example.com';
+    $provider = Mockery::mock(Provider::class);
+    $provider->shouldReceive('user')->once()->andReturn($socialAccount);
+    Socialite::shouldReceive('driver')->once()->with('google')->andReturn($provider);
+
+    $this->get(route('social.callback', ['provider' => 'google']))
+        ->assertRedirect(route('login'))
+        ->assertSessionHas('social_error');
+
+    $this->assertGuest();
+    $this->assertDatabaseMissing('users', [
+        'email' => 'new-client@example.com',
+    ]);
+});
+
+test('an unconfigured social provider returns a useful sign in error', function () {
+    config([
+        'services.google.client_id' => null,
+        'services.google.client_secret' => null,
+    ]);
+
+    $this->get(route('social.redirect', ['provider' => 'google']))
+        ->assertRedirect(route('login'))
+        ->assertSessionHas('social_error');
 });
 
 test('admin accounts are provisioned from configured environment values', function () {

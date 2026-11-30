@@ -12,12 +12,22 @@ use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Laravel\Socialite\Facades\Socialite;
+use Laravel\Socialite\Two\InvalidStateException;
 
 class AuthController extends Controller
 {
-    public function showClientLogin(): Response
+    private const SOCIAL_PROVIDER_COLUMNS = [
+        'google' => 'google_id',
+        'facebook' => 'facebook_id',
+    ];
+
+    public function showClientLogin(Request $request): Response
     {
-        return Inertia::render('auth/login', ['portal' => 'client']);
+        return Inertia::render('auth/login', [
+            'portal' => 'client',
+            'socialError' => $request->session()->get('social_error'),
+        ]);
     }
 
     public function showAdminLogin(): Response
@@ -28,6 +38,91 @@ class AuthController extends Controller
     public function showRegistration(): Response
     {
         return Inertia::render('auth/register');
+    }
+
+    public function redirectToProvider(string $provider): RedirectResponse
+    {
+        $this->providerColumn($provider);
+
+        if (
+            ! filled(config("services.{$provider}.client_id"))
+            || ! filled(config("services.{$provider}.client_secret"))
+            || ! filled(config("services.{$provider}.redirect"))
+        ) {
+            return redirect()->route('login')->with(
+                'social_error',
+                ucfirst($provider).' sign-in is not configured yet. Please use your email and password.',
+            );
+        }
+
+        return Socialite::driver($provider)->redirect();
+    }
+
+    public function handleProviderCallback(Request $request, string $provider): RedirectResponse
+    {
+        $providerColumn = $this->providerColumn($provider);
+
+        if ($request->query('error') !== null) {
+            return redirect()->route('login')->with(
+                'social_error',
+                'Sign-in was cancelled. You can try again or use your email and password.',
+            );
+        }
+
+        try {
+            $socialAccount = Socialite::driver($provider)->user();
+        } catch (InvalidStateException) {
+            return redirect()->route('login')->with(
+                'social_error',
+                'Your sign-in session expired. Please try again.',
+            );
+        }
+
+        if (! filled($socialAccount->getId())) {
+            return redirect()->route('login')->with(
+                'social_error',
+                'The provider did not return an account identifier. Please use your email and password.',
+            );
+        }
+
+        $user = User::query()
+            ->where($providerColumn, $socialAccount->getId())
+            ->first();
+
+        if (! $user) {
+            if (! filled($socialAccount->getEmail())) {
+                return redirect()->route('login')->with(
+                    'social_error',
+                    'The provider did not return an account email. Please use your email and password.',
+                );
+            }
+
+            $user = User::query()
+                ->where('email', $socialAccount->getEmail())
+                ->where('role', User::ROLE_CLIENT)
+                ->first();
+
+            if (! $user) {
+                return redirect()->route('login')->with(
+                    'social_error',
+                    'No client account is linked to this social email. Register first or use your existing account details.',
+                );
+            }
+
+            $user->forceFill([$providerColumn => $socialAccount->getId()])->save();
+        }
+
+        if ($user->isAdmin()) {
+            return redirect()->route('login')->with(
+                'social_error',
+                'Social sign-in is available for client accounts only.',
+            );
+        }
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->route('dashboard');
     }
 
     public function login(Request $request): RedirectResponse
@@ -113,5 +208,10 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('home');
+    }
+
+    private function providerColumn(string $provider): string
+    {
+        return self::SOCIAL_PROVIDER_COLUMNS[$provider] ?? abort(404);
     }
 }

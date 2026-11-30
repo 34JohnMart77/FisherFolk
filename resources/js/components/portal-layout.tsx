@@ -103,8 +103,8 @@ export default function PortalLayout({
                 </header>
 
                 <div className="mx-auto grid max-w-360 gap-8 px-5 py-7 sm:px-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10 lg:py-10">
-                    <aside className="lg:sticky lg:top-24 lg:h-fit">
-                        <p className="px-3 text-[11px] font-bold tracking-[0.16em] text-slate-400">
+                    <aside className="rounded-2xl bg-gradient-to-b from-[#15599a] to-[#0b3a78] p-4 text-white shadow-[0_12px_30px_rgba(16,65,123,0.16)] lg:sticky lg:top-24 lg:h-fit">
+                        <p className="px-3 text-[11px] font-bold tracking-[0.16em] text-blue-200">
                             {admin ? 'ADMINISTRATION' : 'YOUR PORTAL'}
                         </p>
                         <nav className="mt-3 flex gap-2 overflow-x-auto lg:flex-col">
@@ -115,19 +115,19 @@ export default function PortalLayout({
                                     onClick={() => setSelectedItem(item.label)}
                                     className={`flex shrink-0 items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold transition ${
                                         selectedItem === item.label
-                                            ? 'bg-[#e6f2ed] text-sea'
-                                            : 'text-slate-600 hover:bg-white hover:text-slate-900'
+                                            ? 'bg-white text-[#123b72]'
+                                            : 'text-blue-50 hover:bg-white/10 hover:text-white'
                                     }`}
                                 >
                                     {item.label}
                                 </Link>
                             ))}
                         </nav>
-                        <div className="mt-8 hidden rounded-2xl border border-[#dbe9e3] bg-[#edf5f1] p-4 lg:block">
-                            <p className="text-sm font-semibold text-[#285c54]">
+                        <div className="mt-8 hidden rounded-2xl border border-white/20 bg-white/10 p-4 lg:block">
+                            <p className="text-sm font-semibold text-white">
                                 Need a hand?
                             </p>
-                            <p className="mt-1 text-xs leading-5 text-[#52776f]">
+                            <p className="mt-1 text-xs leading-5 text-blue-100">
                                 Contact your local fisheries office for help
                                 with your account or application.
                             </p>

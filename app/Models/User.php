@@ -18,6 +18,8 @@ use Illuminate\Support\Carbon;
  * @property string $name
  * @property string $email
  * @property string|null $username
+ * @property string|null $google_id
+ * @property string|null $facebook_id
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property string|null $remember_token

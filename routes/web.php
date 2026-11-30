@@ -16,6 +16,12 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/login', [AuthController::class, 'login'])
         ->middleware('throttle:6,1')
         ->name('login.store');
+    Route::get('/auth/{provider}/redirect', [AuthController::class, 'redirectToProvider'])
+        ->whereIn('provider', ['google', 'facebook'])
+        ->name('social.redirect');
+    Route::get('/auth/{provider}/callback', [AuthController::class, 'handleProviderCallback'])
+        ->whereIn('provider', ['google', 'facebook'])
+        ->name('social.callback');
     Route::get('/admin/login', [AuthController::class, 'showAdminLogin'])->name('admin.login');
     Route::post('/admin/login', [AuthController::class, 'login'])
         ->middleware('throttle:6,1')
