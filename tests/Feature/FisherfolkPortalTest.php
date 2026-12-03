@@ -31,30 +31,30 @@ test('sign in and registration pages are available for the correct portals', fun
 
 test('a fisherfolk can register a client account and profile', function () {
     $response = $this->post('/register', [
-        'name' => 'Maria Santos',
-        'email' => 'maria@example.com',
-        'phone' => '09123456789',
-        'barangay' => 'San Isidro',
-        'municipality' => 'Dumaguete',
-        'fishing_gear' => 'Gill net',
+        'name' => 'string',
+        'email' => 'string',
+        'phone' => 'int',
+        'barangay' => 'string',
+        'municipality' => 'string',
+        'fishing_gear' => 'string',
         'vessel_name' => 'Sea Breeze',
-        'password' => 'StrongPassword123!',
-        'password_confirmation' => 'StrongPassword123!',
+        'password' => 'string',
+        'password_confirmation' => 'string',
         'role' => User::ROLE_ADMIN,
     ]);
 
     $response->assertRedirect(route('dashboard'));
     $this->assertAuthenticated();
     $this->assertDatabaseHas('users', [
-        'email' => 'maria@example.com',
+        'email' => '@example.com',
         'role' => User::ROLE_CLIENT,
     ]);
     $this->assertDatabaseHas('fisherfolk_profiles', [
-        'phone' => '09123456789',
-        'barangay' => 'San Isidro',
-        'municipality' => 'Dumaguete',
-        'fishing_gear' => 'Gill net',
-        'vessel_name' => 'Sea Breeze',
+        'phone' => 'int',
+        'barangay' => 'string',
+        'municipality' => 'string',
+        'fishing_gear' => 'string',
+        'vessel_name' => 'string',
     ]);
 
     expect(Hash::check('StrongPassword123!', User::query()->firstOrFail()->password))->toBeTrue();
@@ -65,12 +65,12 @@ test('login portals accept email credentials only for their own account role', f
     $client = User::factory()->create([
         'email' => 'client@example.com',
         'username' => 'client-user',
-        'password' => 'ClientPassword123!',
+        'password' => 'string',
     ]);
     $admin = User::factory()->create([
         'email' => 'admin@example.com',
         'username' => 'harbor-admin',
-        'password' => 'AdminPassword123!',
+        'password' => 'string!',
     ]);
     $admin->forceFill(['role' => User::ROLE_ADMIN])->save();
 
@@ -97,7 +97,7 @@ test('login portals accept email credentials only for their own account role', f
 
     $this->post('/admin/login', [
         'email' => $admin->email,
-        'password' => 'AdminPassword123!',
+        'password' => '',
     ])->assertRedirect(route('admin.dashboard'));
     $this->assertAuthenticatedAs($admin);
 });

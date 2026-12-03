@@ -17,6 +17,7 @@ type Listing = {
     kind: 'product' | 'service';
     name: string;
     description: string;
+    image_path: string | null;
     sale_price: string | null;
     daily_rate: string | null;
     stock: number;
@@ -180,7 +181,7 @@ export default function AdminDashboard({
             title="Admin dashboard"
             user={auth.user}
             admin
-            active="Overview"
+            active="Dashboard"
         >
             <div>
                 <p className="text-sm font-medium text-sea">Administration</p>
@@ -459,6 +460,7 @@ function NewListingForm() {
         kind: 'product' as 'product' | 'service',
         name: '',
         description: '',
+        image: null as File | null,
         sale_price: '',
         daily_rate: '',
         stock: '0',
@@ -468,6 +470,7 @@ function NewListingForm() {
         event.preventDefault();
         form.post(storeListing.url(), {
             preserveScroll: true,
+            forceFormData: true,
             onSuccess: () => form.reset(),
         });
     }
@@ -475,6 +478,7 @@ function NewListingForm() {
     return (
         <form
             onSubmit={submit}
+            encType="multipart/form-data"
             className="mt-5 grid gap-4 border-y border-slate-100 py-5 sm:grid-cols-2"
         >
             <div>
@@ -535,6 +539,25 @@ function NewListingForm() {
                 {form.errors.description && (
                     <FieldError message={form.errors.description} />
                 )}
+            </div>
+            <div className="sm:col-span-2">
+                <label
+                    htmlFor="listing-image"
+                    className="mb-1.5 block text-sm font-semibold text-slate-700"
+                >
+                    Product image
+                </label>
+                <input
+                    id="listing-image"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={(event) =>
+                        form.setData('image', event.currentTarget.files?.[0] ?? null)
+                    }
+                    className="block w-full rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-2.5 text-sm text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-white file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-sea"
+                />
+                <p className="mt-1 text-xs text-slate-500">JPG, PNG, or WebP up to 5 MB.</p>
+                {form.errors.image && <FieldError message={form.errors.image} />}
             </div>
             {form.data.kind === 'product' && (
                 <>
@@ -597,6 +620,7 @@ function ListingEditor({ listing }: { listing: Listing }) {
     const form = useForm({
         name: listing.name,
         description: listing.description,
+        image: null as File | null,
         sale_price: listing.sale_price ?? '',
         daily_rate: listing.daily_rate ?? '',
         stock: String(listing.stock),
@@ -605,11 +629,14 @@ function ListingEditor({ listing }: { listing: Listing }) {
 
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        form.patch(updateListing.url(listing.id), { preserveScroll: true });
+        form.patch(updateListing.url(listing.id), {
+            preserveScroll: true,
+            forceFormData: true,
+        });
     }
 
     return (
-        <form onSubmit={submit} className="grid gap-3 py-4 sm:grid-cols-2">
+        <form onSubmit={submit} encType="multipart/form-data" className="grid gap-3 py-4 sm:grid-cols-2">
             <div className="flex flex-wrap items-center justify-between gap-2 sm:col-span-2">
                 <div>
                     <span className="text-xs font-semibold tracking-wide text-sea uppercase">
@@ -658,6 +685,27 @@ function ListingEditor({ listing }: { listing: Listing }) {
                     className="mt-1.5 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm font-normal"
                 />
             </label>
+            <div className="flex items-center gap-3 sm:col-span-2">
+                {listing.image_path && (
+                    <img
+                        src={`/storage/${listing.image_path}`}
+                        alt=""
+                        className="h-16 w-16 rounded-xl object-cover"
+                    />
+                )}
+                <label className="flex-1 text-sm font-semibold text-slate-700">
+                    Replace image
+                    <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={(event) =>
+                            form.setData('image', event.currentTarget.files?.[0] ?? null)
+                        }
+                        className="mt-1.5 block w-full rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-2 text-sm font-normal text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-white file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-sea"
+                    />
+                    {form.errors.image && <FieldError message={form.errors.image} />}
+                </label>
+            </div>
             {listing.kind === 'product' && (
                 <>
                     <MoneyField

@@ -12,6 +12,7 @@ type Listing = {
     kind: 'product' | 'service';
     name: string;
     description: string;
+    image_path: string | null;
     sale_price: string | null;
     daily_rate: string | null;
     stock: number;
@@ -153,7 +154,7 @@ export default function Dashboard({
     ];
 
     return (
-        <PortalLayout title="My dashboard" user={auth.user} active="Overview">
+        <PortalLayout title="My dashboard" user={auth.user} active="Dashboard">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
                     <p className="text-sm font-medium text-[#0f766e]">
@@ -640,6 +641,13 @@ function ListingList({
                     key={listing.id}
                     className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center"
                 >
+                    {listing.image_path && (
+                        <img
+                            src={`/storage/${listing.image_path}`}
+                            alt=""
+                            className="h-20 w-20 shrink-0 rounded-xl object-cover"
+                        />
+                    )}
                     <div>
                         <h3 className="font-semibold text-slate-800">
                             {listing.name}
@@ -666,6 +674,13 @@ function ProductListing({ listing }: { listing: Listing }) {
     return (
         <article className="py-5 first:pt-0">
             <div className="flex flex-wrap items-start justify-between gap-4">
+                {listing.image_path && (
+                    <img
+                        src={`/storage/${listing.image_path}`}
+                        alt=""
+                        className="h-24 w-24 shrink-0 rounded-2xl object-cover shadow-sm"
+                    />
+                )}
                 <div className="max-w-3xl">
                     <h3 className="font-semibold text-slate-900">
                         {listing.name}

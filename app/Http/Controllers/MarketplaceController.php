@@ -9,6 +9,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -23,6 +24,7 @@ class MarketplaceController extends Controller
             ])],
             'name' => ['required', 'string', 'max:160'],
             'description' => ['required', 'string', 'max:5000'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'sale_price' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
             'daily_rate' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
             'stock' => ['required_if:kind,product', 'nullable', 'integer', 'min:0', 'max:1000000'],
@@ -31,6 +33,8 @@ class MarketplaceController extends Controller
 
         $this->ensureListingHasOffer($validated);
         $validated['is_active'] = $request->boolean('is_active', true);
+        $validated['image_path'] = $request->file('image')?->store('marketplace', 'public');
+        unset($validated['image']);
 
         if ($validated['kind'] === MarketplaceListing::KIND_SERVICE) {
             $validated['sale_price'] = null;
@@ -53,6 +57,7 @@ class MarketplaceController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:160'],
             'description' => ['required', 'string', 'max:5000'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'sale_price' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
             'daily_rate' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
             'stock' => $stockRules,
@@ -69,6 +74,16 @@ class MarketplaceController extends Controller
             $validated['daily_rate'] = null;
             $validated['stock'] = 0;
         }
+
+        if ($request->hasFile('image')) {
+            if ($marketplaceListing->image_path !== null) {
+                Storage::disk('public')->delete($marketplaceListing->image_path);
+            }
+
+            $validated['image_path'] = $request->file('image')->store('marketplace', 'public');
+        }
+
+        unset($validated['image']);
 
         $marketplaceListing->update($validated);
 

@@ -44,18 +44,21 @@ class AuthController extends Controller
     {
         $this->providerColumn($provider);
 
-        if (
-            ! filled(config("services.{$provider}.client_id"))
-            || ! filled(config("services.{$provider}.client_secret"))
-            || ! filled(config("services.{$provider}.redirect"))
-        ) {
+        if (! $this->isSocialProviderConfigured($provider)) {
             return redirect()->route('login')->with(
                 'social_error',
                 ucfirst($provider).' sign-in is not configured yet. Please use your email and password.',
             );
         }
 
-        return Socialite::driver($provider)->redirect();
+        try {
+            return Socialite::driver($provider)->redirect();
+        } catch (Throwable) {
+            return redirect()->route('login')->with(
+                'social_error',
+                ucfirst($provider).' sign-in could not be started. Please check the provider configuration or use your email and password.',
+            );
+        }
     }
 
     public function handleProviderCallback(Request $request, string $provider): RedirectResponse
@@ -213,5 +216,24 @@ class AuthController extends Controller
     private function providerColumn(string $provider): string
     {
         return self::SOCIAL_PROVIDER_COLUMNS[$provider] ?? abort(404);
+    }
+
+    private function isSocialProviderConfigured(string $provider): bool
+    {
+        $configuration = config("services.{$provider}");
+
+        if (! is_array($configuration)) {
+            return false;
+        }
+
+        foreach (['client_id', 'client_secret', 'redirect'] as $key) {
+            $value = $configuration[$key] ?? null;
+
+            if (! is_string($value) || ! filled($value) || str_contains($value, 'your-')) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

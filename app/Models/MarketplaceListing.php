@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string $kind
  * @property string $name
  * @property string $description
+ * @property string|null $image_path
  * @property numeric-string|null $sale_price
  * @property numeric-string|null $daily_rate
  * @property int $stock
@@ -28,6 +29,7 @@ class MarketplaceListing extends Model
         'kind',
         'name',
         'description',
+        'image_path',
         'sale_price',
         'daily_rate',
         'stock',

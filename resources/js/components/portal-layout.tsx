@@ -22,18 +22,31 @@ export default function PortalLayout({
     title,
     user,
     admin = false,
-    active = 'Overview',
+    active = 'Dashboard',
     children,
 }: PortalLayoutProps) {
     const [selectedItem, setSelectedItem] = useState(active);
 
     useEffect(() => {
-        setSelectedItem(active);
-    }, [active]);
+        const sectionLabels = navigationLabels(admin);
+        const updateSelectedItem = (): void => {
+            const hash = window.location.hash.slice(1);
+            setSelectedItem(sectionLabels[hash] ?? active);
+        };
+
+        updateSelectedItem();
+        window.addEventListener('hashchange', updateSelectedItem);
+        window.addEventListener('popstate', updateSelectedItem);
+
+        return () => {
+            window.removeEventListener('hashchange', updateSelectedItem);
+            window.removeEventListener('popstate', updateSelectedItem);
+        };
+    }, [active, admin]);
 
     const navigation = admin
         ? [
-              { label: 'Overview', href: adminDashboard.url() },
+              { label: 'Dashboard', href: adminDashboard.url() },
               {
                   label: 'Registrations',
                   href: `${adminDashboard.url()}#registrations`,
@@ -56,7 +69,7 @@ export default function PortalLayout({
               },
           ]
         : [
-              { label: 'Overview', href: dashboard.url() },
+              { label: 'Dashboard', href: dashboard.url() },
               { label: 'Assistance', href: `${dashboard.url()}#assistance` },
               { label: 'Contact', href: `${dashboard.url()}#contact` },
               { label: 'Location', href: `${dashboard.url()}#location` },
@@ -68,22 +81,22 @@ export default function PortalLayout({
     return (
         <>
             <Head title={title} />
-            <div className="min-h-screen bg-[#f5f7f6] text-slate-900">
-                <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/95 backdrop-blur">
+            <div className="min-h-screen bg-[#eef3f1] text-slate-900 selection:bg-[#f3bc57] selection:text-[#102c3a]">
+                <header className="sticky top-0 z-20 border-b border-[#2d5d68] bg-[#102c3a] text-white shadow-[0_10px_30px_rgba(16,44,58,0.16)]">
                     <div className="mx-auto flex max-w-360 items-center justify-between px-5 py-3.5 sm:px-8">
-                        <Brand />
+                        <Brand inverse />
                         <div className="flex items-center gap-3 sm:gap-5">
                             <span className="hidden text-right sm:block">
-                                <span className="block text-sm font-semibold text-slate-800">
+                                <span className="block text-sm font-semibold text-white">
                                     {user.name}
                                 </span>
-                                <span className="block text-xs text-slate-500">
+                                <span className="block text-xs text-[#b8d0ca]">
                                     {admin
                                         ? 'Administrator'
                                         : 'Fisherfolk account'}
                                 </span>
                             </span>
-                            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#e2f0eb] text-sm font-bold text-sea">
+                            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#f3bc57] text-sm font-bold text-[#102c3a] shadow-inner">
                                 {user.name
                                     .split(' ')
                                     .map((part) => part[0])
@@ -94,7 +107,7 @@ export default function PortalLayout({
                             <button
                                 type="button"
                                 onClick={() => router.post(logout.url())}
-                                className="rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+                                className="rounded-full border border-white/20 px-4 py-2 text-sm font-semibold text-[#e5efeb] transition hover:border-white/50 hover:bg-white/10 hover:text-white"
                             >
                                 Sign out
                             </button>
@@ -102,35 +115,37 @@ export default function PortalLayout({
                     </div>
                 </header>
 
-                <div className="mx-auto grid max-w-360 gap-8 px-5 py-7 sm:px-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-10 lg:py-10">
-                    <aside className="rounded-2xl bg-gradient-to-b from-[#15599a] to-[#0b3a78] p-4 text-white shadow-[0_12px_30px_rgba(16,65,123,0.16)] lg:sticky lg:top-24 lg:h-fit">
-                        <p className="px-3 text-[11px] font-bold tracking-[0.16em] text-blue-200">
+                <div className="mx-auto grid max-w-360 gap-8 px-5 py-7 sm:px-8 lg:grid-cols-[236px_minmax(0,1fr)] lg:gap-10 lg:py-10">
+                    <aside className="rounded-[1.5rem] bg-[#164552] p-4 text-white shadow-[0_18px_35px_rgba(16,44,58,0.16)] lg:sticky lg:top-24 lg:h-fit">
+                        <p className="px-3 text-[11px] font-bold tracking-[0.16em] text-[#a8d6ca]">
                             {admin ? 'ADMINISTRATION' : 'YOUR PORTAL'}
                         </p>
-                        <nav className="mt-3 flex gap-2 overflow-x-auto lg:flex-col">
-                            {navigation.map((item) => (
+                        <nav aria-label={admin ? 'Admin sections' : 'Portal sections'} className="mt-3 flex gap-2 overflow-x-auto lg:flex-col">
+                            {navigation.map((item, index) => (
                                 <Link
                                     key={item.label}
                                     href={item.href}
                                     onClick={() => setSelectedItem(item.label)}
-                                    className={`flex shrink-0 items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold transition ${
+                                    aria-current={selectedItem === item.label ? 'page' : undefined}
+                                    className={`flex shrink-0 items-center gap-3 rounded-xl border-t border-white/10 px-3.5 py-3 text-sm font-semibold transition first:border-t-0 ${index === 0 ? 'pt-3' : 'lg:mt-1'} ${
                                         selectedItem === item.label
-                                            ? 'bg-white text-[#123b72]'
-                                            : 'text-blue-50 hover:bg-white/10 hover:text-white'
+                                            ? 'bg-[#f3bc57] text-[#102c3a] shadow-[0_8px_18px_rgba(0,0,0,0.14)]'
+                                            : 'text-[#e5efeb] hover:bg-white/10 hover:text-white'
                                     }`}
                                 >
                                     {item.label}
                                 </Link>
                             ))}
                         </nav>
-                        <div className="mt-8 hidden rounded-2xl border border-white/20 bg-white/10 p-4 lg:block">
+                        <div className="mt-8 hidden rounded-2xl border border-[#9bcfc2]/20 bg-[#0f3541] p-4 lg:block">
                             <p className="text-sm font-semibold text-white">
                                 Need a hand?
                             </p>
-                            <p className="mt-1 text-xs leading-5 text-blue-100">
+                            <p className="mt-1 text-xs leading-5 text-[#b8d0ca]">
                                 Contact your local fisheries office for help
                                 with your account or application.
                             </p>
+                            <a href={admin ? '#office' : '#contact'} className="mt-3 inline-flex text-xs font-bold text-[#f3bc57] hover:text-[#ffd27b]">View contact details <span aria-hidden="true" className="ml-1">→</span></a>
                         </div>
                     </aside>
                     <main className="min-w-0">{children}</main>
@@ -138,4 +153,23 @@ export default function PortalLayout({
             </div>
         </>
     );
+}
+
+function navigationLabels(admin: boolean): Record<string, string> {
+    return admin
+        ? {
+              registrations: 'Registrations',
+              listings: 'Listings',
+              orders: 'Orders',
+              rentals: 'Rentals',
+              office: 'Office contact',
+          }
+        : {
+              assistance: 'Assistance',
+              contact: 'Contact',
+              location: 'Location',
+              services: 'Services',
+              inventory: 'Inventory',
+              'my-orders': 'My orders',
+          };
 }
