@@ -16,6 +16,7 @@ type Listing = {
     sale_price: string | null;
     daily_rate: string | null;
     stock: number;
+    rating: number;
 };
 
 type Office = {
@@ -157,7 +158,7 @@ export default function Dashboard({
         <PortalLayout title="My dashboard" user={auth.user} active="Dashboard">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                 <div>
-                    <p className="text-sm font-medium text-[#0f766e]">
+                    <p className="text-sm font-medium text-sea">
                         Fisherfolk client portal
                     </p>
                     <h1 className="mt-1 text-3xl font-semibold tracking-tight text-slate-950">
@@ -170,7 +171,7 @@ export default function Dashboard({
                 </div>
                 <a
                     href="#assistance"
-                    className="inline-flex w-fit items-center gap-2 rounded-xl bg-[#0f766e] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#115e59]"
+                    className="inline-flex w-fit items-center gap-2 rounded-xl bg-sea px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#115e59]"
                 >
                     <span aria-hidden="true">+</span>
                     Request assistance
@@ -215,7 +216,7 @@ export default function Dashboard({
                                 Information provided during registration
                             </p>
                         </div>
-                        <span className="rounded-full bg-[#e6f2ed] px-3 py-1 text-xs font-semibold text-[#0f766e]">
+                        <span className="rounded-full bg-[#e6f2ed] px-3 py-1 text-xs font-semibold text-sea">
                             Active
                         </span>
                     </div>
@@ -268,7 +269,7 @@ export default function Dashboard({
                                         event.currentTarget.value,
                                     )
                                 }
-                                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#0f766e] focus:ring-4 focus:ring-teal-900/5"
+                                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-sea focus:ring-4 focus:ring-teal-900/5"
                             >
                                 {requestTypes.map((type) => (
                                     <option key={type.value} value={type.value}>
@@ -302,7 +303,7 @@ export default function Dashboard({
                                         event.currentTarget.value,
                                     )
                                 }
-                                className="w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 transition outline-none placeholder:text-slate-400 focus:border-[#0f766e] focus:ring-4 focus:ring-teal-900/5"
+                                className="w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 transition outline-none placeholder:text-slate-400 focus:border-sea focus:ring-4 focus:ring-teal-900/5"
                                 placeholder="Include any details that will help the team understand your request (20–2,000 characters)."
                             />
                             <div className="mt-1 flex justify-between gap-3">
@@ -323,7 +324,7 @@ export default function Dashboard({
                         <button
                             type="submit"
                             disabled={form.processing}
-                            className="rounded-xl bg-[#0f766e] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#115e59] disabled:cursor-not-allowed disabled:opacity-60"
+                            className="rounded-xl bg-sea px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#115e59] disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             {form.processing ? 'Submitting…' : 'Submit request'}
                         </button>
@@ -515,7 +516,7 @@ export default function Dashboard({
                     availability and next steps; payment is arranged directly
                     with the office.
                 </p>
-                <div className="mt-4 divide-y divide-slate-100">
+                <div className="mt-5 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                     {listings.filter((listing) => listing.kind === 'product')
                         .length === 0 ? (
                         <p className="py-6 text-sm text-slate-600">
@@ -621,6 +622,21 @@ export default function Dashboard({
     );
 }
 
+function RatingStars({ rating }: { rating: number }) {
+    if (rating === 0) {
+        return <p className="mt-1 text-xs text-slate-500">Not rated yet</p>;
+    }
+
+    return (
+        <p className="mt-1 text-sm text-amber-500" aria-label={`${rating} out of 5 stars`}>
+            {'★'.repeat(rating)}
+            <span className="ml-2 text-xs font-medium text-slate-500">
+                {rating}/5 rating
+            </span>
+        </p>
+    );
+}
+
 function ListingList({
     listings,
     emptyMessage,
@@ -672,47 +688,62 @@ function ListingList({
 
 function ProductListing({ listing }: { listing: Listing }) {
     return (
-        <article className="py-5 first:pt-0">
-            <div className="flex flex-wrap items-start justify-between gap-4">
+        <article className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+            <div className="relative bg-[#eef6f2]">
                 {listing.image_path && (
                     <img
                         src={`/storage/${listing.image_path}`}
-                        alt=""
-                        className="h-24 w-24 shrink-0 rounded-2xl object-cover shadow-sm"
+                        alt={listing.name}
+                        className="h-52 w-full object-cover"
                     />
                 )}
-                <div className="max-w-3xl">
+                {!listing.image_path && (
+                    <div className="flex h-52 items-center justify-center px-6 text-center text-sm font-medium text-sea-dark">
+                        Product image coming soon
+                    </div>
+                )}
+                <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-sea-dark shadow-sm">
+                    {listing.stock > 0 ? 'Available' : 'Out of stock'}
+                </span>
+            </div>
+            <div className="p-4">
+                <div className="flex items-start justify-between gap-3">
+                    <div>
                     <h3 className="font-semibold text-slate-900">
                         {listing.name}
                     </h3>
-                    <p className="mt-1 text-sm leading-6 text-slate-600">
-                        {listing.description}
-                    </p>
-                    <p className="mt-2 text-xs text-slate-500">
-                        {listing.stock} available
+                    <RatingStars rating={listing.rating} />
+                    </div>
+                    <p className="shrink-0 text-xs text-slate-500">
+                        {listing.stock} left
                     </p>
                 </div>
-                <div className="flex flex-wrap gap-3 text-sm font-medium text-slate-700">
+                <p className="mt-3 min-h-12 text-sm leading-6 text-slate-600">
+                    {listing.description}
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
                     {listing.sale_price !== null && (
-                        <span>Buy: {formatCurrency(listing.sale_price)}</span>
+                        <span className="rounded-lg bg-[#e6f2ed] px-2.5 py-1.5 text-sm font-semibold text-sea-dark">
+                            Buy {formatCurrency(listing.sale_price)}
+                        </span>
                     )}
                     {listing.daily_rate !== null && (
-                        <span>
-                            Rent: {formatCurrency(listing.daily_rate)} / day
+                        <span className="rounded-lg bg-amber-50 px-2.5 py-1.5 text-sm font-semibold text-amber-800">
+                            Rent {formatCurrency(listing.daily_rate)}/day
                         </span>
                     )}
                 </div>
-            </div>
-            {listing.stock > 0 && (
-                <div className="mt-4 grid gap-5 lg:grid-cols-2">
+                {listing.stock > 0 && (
+                    <div className="mt-4 grid gap-3 border-t border-slate-100 pt-4">
                     {listing.sale_price !== null && (
                         <PurchaseRequestForm listing={listing} />
                     )}
                     {listing.daily_rate !== null && (
                         <RentalRequestForm listing={listing} />
                     )}
-                </div>
-            )}
+                    </div>
+                )}
+            </div>
         </article>
     );
 }

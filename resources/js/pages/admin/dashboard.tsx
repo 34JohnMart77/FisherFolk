@@ -21,6 +21,7 @@ type Listing = {
     sale_price: string | null;
     daily_rate: string | null;
     stock: number;
+    rating: number;
     is_active: boolean;
 };
 
@@ -464,6 +465,7 @@ function NewListingForm() {
         sale_price: '',
         daily_rate: '',
         stock: '0',
+        rating: '0',
     });
 
     function submit(event: FormEvent<HTMLFormElement>) {
@@ -575,6 +577,11 @@ function NewListingForm() {
                         error={form.errors.daily_rate}
                         onChange={(value) => form.setData('daily_rate', value)}
                     />
+                    <RatingField
+                        value={form.data.rating}
+                        error={form.errors.rating}
+                        onChange={(value) => form.setData('rating', value)}
+                    />
                     <div>
                         <label
                             htmlFor="listing-stock"
@@ -624,6 +631,7 @@ function ListingEditor({ listing }: { listing: Listing }) {
         sale_price: listing.sale_price ?? '',
         daily_rate: listing.daily_rate ?? '',
         stock: String(listing.stock),
+        rating: String(listing.rating),
         is_active: listing.is_active,
     });
 
@@ -721,6 +729,11 @@ function ListingEditor({ listing }: { listing: Listing }) {
                         value={form.data.daily_rate}
                         error={form.errors.daily_rate}
                         onChange={(value) => form.setData('daily_rate', value)}
+                    />
+                    <RatingField
+                        value={form.data.rating}
+                        error={form.errors.rating}
+                        onChange={(value) => form.setData('rating', value)}
                     />
                     <label className="text-sm font-semibold text-slate-700">
                         Available stock
@@ -1031,6 +1044,52 @@ function MoneyField({
                 onChange={(event) => onChange(event.currentTarget.value)}
                 className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm"
             />
+            {error && <FieldError message={error} />}
+        </div>
+    );
+}
+
+function RatingField({
+    value,
+    error,
+    onChange,
+}: {
+    value: string;
+    error?: string;
+    onChange: (value: string) => void;
+}) {
+    const rating = Number(value);
+
+    return (
+        <div>
+            <span className="mb-1.5 block text-sm font-semibold text-slate-700">
+                Product rating
+            </span>
+            <div className="flex items-center gap-1" role="radiogroup" aria-label="Product rating">
+                {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                        key={star}
+                        type="button"
+                        role="radio"
+                        aria-checked={rating === star}
+                        aria-label={`${star} star${star === 1 ? '' : 's'}`}
+                        onClick={() => onChange(String(star))}
+                        className={`text-2xl leading-none transition hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sea ${star <= rating ? 'text-amber-400' : 'text-slate-300'}`}
+                    >
+                        ★
+                    </button>
+                ))}
+                <button
+                    type="button"
+                    onClick={() => onChange('0')}
+                    className="ml-2 text-xs font-medium text-slate-500 underline underline-offset-2 hover:text-slate-700"
+                >
+                    Clear
+                </button>
+            </div>
+            <p className="mt-1 text-xs text-slate-500">
+                Set the public rating shown to clients.
+            </p>
             {error && <FieldError message={error} />}
         </div>
     );

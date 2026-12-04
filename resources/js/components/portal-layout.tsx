@@ -116,7 +116,7 @@ export default function PortalLayout({
                 </header>
 
                 <div className="mx-auto grid max-w-360 gap-8 px-5 py-7 sm:px-8 lg:grid-cols-[236px_minmax(0,1fr)] lg:gap-10 lg:py-10">
-                    <aside className="rounded-[1.5rem] bg-[#164552] p-4 text-white shadow-[0_18px_35px_rgba(16,44,58,0.16)] lg:sticky lg:top-24 lg:h-fit">
+                    <aside className="rounded-3xl bg-[#164552] p-4 text-white shadow-[0_18px_35px_rgba(16,44,58,0.16)] lg:sticky lg:top-24 lg:h-fit">
                         <p className="px-3 text-[11px] font-bold tracking-[0.16em] text-[#a8d6ca]">
                             {admin ? 'ADMINISTRATION' : 'YOUR PORTAL'}
                         </p>

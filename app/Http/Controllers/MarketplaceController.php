@@ -28,6 +28,7 @@ class MarketplaceController extends Controller
             'sale_price' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
             'daily_rate' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
             'stock' => ['required_if:kind,product', 'nullable', 'integer', 'min:0', 'max:1000000'],
+            'rating' => ['nullable', 'integer', 'min:0', 'max:5'],
             'is_active' => ['sometimes', 'boolean'],
         ]);
 
@@ -41,6 +42,8 @@ class MarketplaceController extends Controller
             $validated['daily_rate'] = null;
             $validated['stock'] = 0;
         }
+
+        $validated['rating'] = (int) ($validated['rating'] ?? 0);
 
         MarketplaceListing::query()->create($validated);
 
@@ -62,6 +65,7 @@ class MarketplaceController extends Controller
             'daily_rate' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
             'stock' => $stockRules,
             'is_active' => ['required', 'boolean'],
+            'rating' => ['required', 'integer', 'min:0', 'max:5'],
         ]);
 
         $this->ensureListingHasOffer([
@@ -73,6 +77,7 @@ class MarketplaceController extends Controller
             $validated['sale_price'] = null;
             $validated['daily_rate'] = null;
             $validated['stock'] = 0;
+            $validated['rating'] = 0;
         }
 
         if ($request->hasFile('image')) {

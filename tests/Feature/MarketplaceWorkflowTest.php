@@ -16,6 +16,7 @@ function marketplaceListing(array $attributes = []): MarketplaceListing
         'sale_price' => '100.00',
         'daily_rate' => '15.00',
         'stock' => 5,
+        'rating' => 0,
         'is_active' => true,
         ...$attributes,
     ]);
@@ -183,4 +184,39 @@ test('clients cannot manage listings and admins can save public office details',
         ->assertInertia(fn ($page) => $page
             ->where('office.office_name', 'Coastal Fisheries Office')
             ->where('office.latitude', '10.3157000'));
+});
+
+test('admins can add and edit a product rating', function () {
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => User::ROLE_ADMIN])->save();
+
+    $this->actingAs($admin)
+        ->post('/admin/marketplace/listings', [
+            'kind' => MarketplaceListing::KIND_PRODUCT,
+            'name' => 'HarborSafe Life Vest',
+            'description' => 'A bright safety vest for fishing trips.',
+            'sale_price' => '850.00',
+            'stock' => 10,
+            'rating' => 4,
+            'is_active' => true,
+        ])
+        ->assertRedirect(route('admin.dashboard'));
+
+    $listing = MarketplaceListing::query()->where('name', 'HarborSafe Life Vest')->firstOrFail();
+
+    expect($listing->rating)->toBe(4);
+
+    $this->actingAs($admin)
+        ->patch("/admin/marketplace/listings/{$listing->id}", [
+            'name' => $listing->name,
+            'description' => $listing->description,
+            'sale_price' => $listing->sale_price,
+            'daily_rate' => $listing->daily_rate,
+            'stock' => $listing->stock,
+            'rating' => 5,
+            'is_active' => true,
+        ])
+        ->assertRedirect(route('admin.dashboard'));
+
+    expect($listing->fresh()->rating)->toBe(5);
 });

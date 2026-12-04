@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property numeric-string|null $sale_price
  * @property numeric-string|null $daily_rate
  * @property int $stock
+ * @property int $rating
  * @property bool $is_active
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
@@ -33,6 +34,7 @@ class MarketplaceListing extends Model
         'sale_price',
         'daily_rate',
         'stock',
+        'rating',
         'is_active',
     ];
 
@@ -61,6 +63,7 @@ class MarketplaceListing extends Model
             'sale_price' => 'decimal:2',
             'daily_rate' => 'decimal:2',
             'is_active' => 'boolean',
+            'rating' => 'integer',
         ];
     }
 }
