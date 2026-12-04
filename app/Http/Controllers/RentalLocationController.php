@@ -6,7 +6,6 @@ use App\Models\RentalLocation;
 use App\Models\RentalOrder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
 
 class RentalLocationController extends Controller
 {

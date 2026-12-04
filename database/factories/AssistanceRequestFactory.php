@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\AssistanceRequest;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -18,8 +19,8 @@ class AssistanceRequestFactory extends Factory
     public function definition(): array
     {
         return [
-            'user_id' => \App\Models\User::factory(),
-            'type' => fake()->randomElement(\App\Models\AssistanceRequest::TYPES),
+            'user_id' => User::factory(),
+            'type' => fake()->randomElement(AssistanceRequest::TYPES),
             'details' => fake()->paragraph(),
             'status' => 'pending',
         ];
