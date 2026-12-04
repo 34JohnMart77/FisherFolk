@@ -120,13 +120,22 @@ export default function PortalLayout({
                         <p className="px-3 text-[11px] font-bold tracking-[0.16em] text-[#a8d6ca]">
                             {admin ? 'ADMINISTRATION' : 'YOUR PORTAL'}
                         </p>
-                        <nav aria-label={admin ? 'Admin sections' : 'Portal sections'} className="mt-3 flex gap-2 overflow-x-auto lg:flex-col">
+                        <nav
+                            aria-label={
+                                admin ? 'Admin sections' : 'Portal sections'
+                            }
+                            className="mt-3 flex gap-2 overflow-x-auto lg:flex-col"
+                        >
                             {navigation.map((item, index) => (
                                 <Link
                                     key={item.label}
                                     href={item.href}
                                     onClick={() => setSelectedItem(item.label)}
-                                    aria-current={selectedItem === item.label ? 'page' : undefined}
+                                    aria-current={
+                                        selectedItem === item.label
+                                            ? 'page'
+                                            : undefined
+                                    }
                                     className={`flex shrink-0 items-center gap-3 rounded-xl border-t border-white/10 px-3.5 py-3 text-sm font-semibold transition first:border-t-0 ${index === 0 ? 'pt-3' : 'lg:mt-1'} ${
                                         selectedItem === item.label
                                             ? 'bg-[#f3bc57] text-[#102c3a] shadow-[0_8px_18px_rgba(0,0,0,0.14)]'
@@ -145,7 +154,15 @@ export default function PortalLayout({
                                 Contact your local fisheries office for help
                                 with your account or application.
                             </p>
-                            <a href={admin ? '#office' : '#contact'} className="mt-3 inline-flex text-xs font-bold text-[#f3bc57] hover:text-[#ffd27b]">View contact details <span aria-hidden="true" className="ml-1">→</span></a>
+                            <a
+                                href={admin ? '#office' : '#contact'}
+                                className="mt-3 inline-flex text-xs font-bold text-[#f3bc57] hover:text-[#ffd27b]"
+                            >
+                                View contact details{' '}
+                                <span aria-hidden="true" className="ml-1">
+                                    →
+                                </span>
+                            </a>
                         </div>
                     </aside>
                     <main className="min-w-0">{children}</main>

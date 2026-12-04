@@ -14,10 +14,14 @@ export default function Brand({ inverse = false }: { inverse?: boolean }) {
                 className="h-12 w-12 rounded-full object-cover shadow-sm"
             />
             <span>
-                <span className={`block text-sm leading-tight font-bold tracking-tight ${inverse ? 'text-white' : 'text-slate-900'}`}>
+                <span
+                    className={`block text-sm leading-tight font-bold tracking-tight ${inverse ? 'text-white' : 'text-slate-900'}`}
+                >
                     Fisherfolk
                 </span>
-                <span className={`block text-xs leading-tight ${inverse ? 'text-[#b8d0ca]' : 'text-slate-500'}`}>
+                <span
+                    className={`block text-xs leading-tight ${inverse ? 'text-[#b8d0ca]' : 'text-slate-500'}`}
+                >
                     Community services
                 </span>
             </span>

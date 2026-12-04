@@ -554,12 +554,19 @@ function NewListingForm() {
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     onChange={(event) =>
-                        form.setData('image', event.currentTarget.files?.[0] ?? null)
+                        form.setData(
+                            'image',
+                            event.currentTarget.files?.[0] ?? null,
+                        )
                     }
                     className="block w-full rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-2.5 text-sm text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-white file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-sea"
                 />
-                <p className="mt-1 text-xs text-slate-500">JPG, PNG, or WebP up to 5 MB.</p>
-                {form.errors.image && <FieldError message={form.errors.image} />}
+                <p className="mt-1 text-xs text-slate-500">
+                    JPG, PNG, or WebP up to 5 MB.
+                </p>
+                {form.errors.image && (
+                    <FieldError message={form.errors.image} />
+                )}
             </div>
             {form.data.kind === 'product' && (
                 <>
@@ -644,7 +651,11 @@ function ListingEditor({ listing }: { listing: Listing }) {
     }
 
     return (
-        <form onSubmit={submit} encType="multipart/form-data" className="grid gap-3 py-4 sm:grid-cols-2">
+        <form
+            onSubmit={submit}
+            encType="multipart/form-data"
+            className="grid gap-3 py-4 sm:grid-cols-2"
+        >
             <div className="flex flex-wrap items-center justify-between gap-2 sm:col-span-2">
                 <div>
                     <span className="text-xs font-semibold tracking-wide text-sea uppercase">
@@ -707,11 +718,16 @@ function ListingEditor({ listing }: { listing: Listing }) {
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
                         onChange={(event) =>
-                            form.setData('image', event.currentTarget.files?.[0] ?? null)
+                            form.setData(
+                                'image',
+                                event.currentTarget.files?.[0] ?? null,
+                            )
                         }
                         className="mt-1.5 block w-full rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-2 text-sm font-normal text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-white file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-sea"
                     />
-                    {form.errors.image && <FieldError message={form.errors.image} />}
+                    {form.errors.image && (
+                        <FieldError message={form.errors.image} />
+                    )}
                 </label>
             </div>
             {listing.kind === 'product' && (
@@ -1065,7 +1081,11 @@ function RatingField({
             <span className="mb-1.5 block text-sm font-semibold text-slate-700">
                 Product rating
             </span>
-            <div className="flex items-center gap-1" role="radiogroup" aria-label="Product rating">
+            <div
+                className="flex items-center gap-1"
+                role="radiogroup"
+                aria-label="Product rating"
+            >
                 {[1, 2, 3, 4, 5].map((star) => (
                     <button
                         key={star}

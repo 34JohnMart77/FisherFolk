@@ -628,7 +628,10 @@ function RatingStars({ rating }: { rating: number }) {
     }
 
     return (
-        <p className="mt-1 text-sm text-amber-500" aria-label={`${rating} out of 5 stars`}>
+        <p
+            className="mt-1 text-sm text-amber-500"
+            aria-label={`${rating} out of 5 stars`}
+        >
             {'★'.repeat(rating)}
             <span className="ml-2 text-xs font-medium text-slate-500">
                 {rating}/5 rating
@@ -702,17 +705,17 @@ function ProductListing({ listing }: { listing: Listing }) {
                         Product image coming soon
                     </div>
                 )}
-                <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-sea-dark shadow-sm">
+                <span className="absolute top-3 left-3 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-sea-dark shadow-sm">
                     {listing.stock > 0 ? 'Available' : 'Out of stock'}
                 </span>
             </div>
             <div className="p-4">
                 <div className="flex items-start justify-between gap-3">
                     <div>
-                    <h3 className="font-semibold text-slate-900">
-                        {listing.name}
-                    </h3>
-                    <RatingStars rating={listing.rating} />
+                        <h3 className="font-semibold text-slate-900">
+                            {listing.name}
+                        </h3>
+                        <RatingStars rating={listing.rating} />
                     </div>
                     <p className="shrink-0 text-xs text-slate-500">
                         {listing.stock} left
@@ -735,12 +738,12 @@ function ProductListing({ listing }: { listing: Listing }) {
                 </div>
                 {listing.stock > 0 && (
                     <div className="mt-4 grid gap-3 border-t border-slate-100 pt-4">
-                    {listing.sale_price !== null && (
-                        <PurchaseRequestForm listing={listing} />
-                    )}
-                    {listing.daily_rate !== null && (
-                        <RentalRequestForm listing={listing} />
-                    )}
+                        {listing.sale_price !== null && (
+                            <PurchaseRequestForm listing={listing} />
+                        )}
+                        {listing.daily_rate !== null && (
+                            <RentalRequestForm listing={listing} />
+                        )}
                     </div>
                 )}
             </div>
