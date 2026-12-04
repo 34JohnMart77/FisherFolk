@@ -161,7 +161,7 @@
       if (topLayerHost.parentNode === modal) return;
       if (modal) {
         modal.appendChild(topLayerHost);
-        for (const el of [...doc.body.children]) if (pageRoots.has(el)) topLayerHost.appendChild(el);
+        for (const el of doc.body.children) if (pageRoots.has(el)) topLayerHost.appendChild(el);
         topLayerHost.showPopover();
       } else {
         doc.body.append(...topLayerHost.childNodes);
