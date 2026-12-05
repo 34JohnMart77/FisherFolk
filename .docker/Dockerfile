@@ -1,18 +1,27 @@
-FROM node:22-bookworm-slim AS frontend
+FROM node:22-bookworm-slim AS node
 
-WORKDIR /app
-COPY package*.json ./
-RUN npm ci
-COPY resources ./resources
-COPY public ./public
-COPY vite.config.ts tsconfig.json ./
-RUN npm run build
+FROM composer:2 AS composer
 
-FROM composer:2 AS vendor
+FROM php:8.5-cli-bookworm AS build
 
-WORKDIR /app
-COPY composer.json composer.lock ./
-RUN composer install --no-dev --no-interaction --prefer-dist --no-progress --no-scripts
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libicu-dev libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libonig-dev libxml2-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install -j"$(nproc)" bcmath exif gd intl mbstring pdo_mysql pdo_pgsql xml zip \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/bin/npm /usr/local/bin/npm
+COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+COPY --from=composer /usr/bin/composer /usr/bin/composer
+
+WORKDIR /var/www/html
+COPY . .
+
+RUN composer install --no-dev --no-interaction --prefer-dist --no-progress \
+    && npm ci \
+    && npm run build \
+    && rm -rf node_modules
 
 FROM php:8.5-fpm-bookworm
 
@@ -24,13 +33,13 @@ ENV APP_ENV=production \
 RUN apt-get update \
     && apt-get install -y --no-install-recommends nginx supervisor libicu-dev libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libonig-dev libxml2-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j"$(nproc)" bcmath exif gd intl mbstring opcache pdo_mysql xml zip \
+    && docker-php-ext-install -j"$(nproc)" bcmath exif gd intl mbstring opcache pdo_mysql pdo_pgsql xml zip \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /var/www/html
 
-COPY --from=vendor /app/vendor ./vendor
-COPY --from=frontend /app/public/build ./public/build
+COPY --from=build /var/www/html/vendor ./vendor
+COPY --from=build /var/www/html/public/build ./public/build
 COPY . .
 COPY .docker/nginx.conf /etc/nginx/sites-available/default
 COPY .docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
@@ -40,7 +49,7 @@ RUN chmod +x /usr/local/bin/fisherfolk-entrypoint \
     && mkdir -p storage/framework/cache storage/framework/sessions storage/framework/views bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache
 
-EXPOSE 80
+EXPOSE 10000
 
 ENTRYPOINT ["fisherfolk-entrypoint"]
 CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/supervisord.conf"]
