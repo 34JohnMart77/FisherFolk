@@ -1,4 +1,5 @@
 <?php
+
 use App\Models\AssistanceRequest;
 use App\Models\FisherfolkProfile;
 use App\Models\User;
