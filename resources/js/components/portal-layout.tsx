@@ -71,11 +71,11 @@ export default function PortalLayout({
         : [
               { label: 'Dashboard', href: dashboard.url() },
               { label: 'Assistance', href: `${dashboard.url()}#assistance` },
-              { label: 'Contact', href: `${dashboard.url()}#contact` },
-              { label: 'Location', href: `${dashboard.url()}#location` },
               { label: 'Services', href: `${dashboard.url()}#services` },
               { label: 'Inventory', href: `${dashboard.url()}#inventory` },
               { label: 'My orders', href: `${dashboard.url()}#my-orders` },
+              { label: 'Location', href: `${dashboard.url()}#location` },
+              { label: 'Contact', href: `${dashboard.url()}#contact` },
           ];
 
     return (

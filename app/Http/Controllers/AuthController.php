@@ -53,7 +53,13 @@ class AuthController extends Controller
         }
 
         try {
-            return Socialite::driver($provider)->redirect();
+            $driver = Socialite::driver($provider);
+
+            if ($provider === 'facebook') {
+                $driver->scopes(['email']);
+            }
+
+            return $driver->redirect();
         } catch (Throwable) {
             return redirect()->route('login')->with(
                 'social_error',
@@ -66,7 +72,7 @@ class AuthController extends Controller
     {
         $providerColumn = $this->providerColumn($provider);
 
-        if ($request->query('error') !== null) {
+        if ($request->query('error') !== null || $request->query('error_reason') !== null) {
             return redirect()->route('login')->with(
                 'social_error',
                 'Sign-in was cancelled. You can try again or use your email and password.',
@@ -79,6 +85,11 @@ class AuthController extends Controller
             return redirect()->route('login')->with(
                 'social_error',
                 'Your sign-in session expired. Please try again.',
+            );
+        } catch (Throwable) {
+            return redirect()->route('login')->with(
+                'social_error',
+                ucfirst($provider).' sign-in could not be completed. Please try again or use your email and password.',
             );
         }
 
@@ -101,8 +112,10 @@ class AuthController extends Controller
                 );
             }
 
+            $email = strtolower(trim((string) $socialAccount->getEmail()));
+
             $user = User::query()
-                ->where('email', $socialAccount->getEmail())
+                ->whereRaw('LOWER(email) = ?', [$email])
                 ->where('role', User::ROLE_CLIENT)
                 ->first();
 

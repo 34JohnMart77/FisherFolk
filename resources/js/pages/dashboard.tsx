@@ -486,37 +486,54 @@ export default function Dashboard({
 
             <section
                 id="services"
-                className="mt-7 scroll-mt-24 rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6"
+                className="mt-8 scroll-mt-24 overflow-hidden rounded-3xl border border-[#cfe2dc] bg-[#f8fbfa] shadow-sm"
             >
-                <h2 className="text-lg font-semibold text-slate-900">
-                    Services
-                </h2>
-                <p className="mt-1 text-sm leading-6 text-slate-600">
-                    Browse office services and contact the team to ask about
-                    one.
-                </p>
-                <ListingList
-                    listings={listings.filter(
-                        (listing) => listing.kind === 'service',
-                    )}
-                    emptyMessage="No services are listed yet."
-                    officeEmail={office?.email ?? null}
-                />
+                <div className="border-b border-[#dcebe5] px-5 py-5 sm:px-7 sm:py-6">
+                    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+                        <div>
+                            <h2 className="text-xl font-semibold tracking-tight text-slate-950">
+                                Office services
+                            </h2>
+                            <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">
+                                Need help beyond equipment? Explore what the
+                                fisheries office can arrange for you.
+                            </p>
+                        </div>
+                        <span className="w-fit rounded-full bg-[#dcefe7] px-3 py-1.5 text-xs font-bold tracking-wide text-sea-dark uppercase">
+                            Support & services
+                        </span>
+                    </div>
+                </div>
+                <div className="px-5 sm:px-7">
+                    <ListingList
+                        listings={listings.filter(
+                            (listing) => listing.kind === 'service',
+                        )}
+                        emptyMessage="No services are listed yet."
+                        officeEmail={office?.email ?? null}
+                    />
+                </div>
             </section>
 
             <section
                 id="inventory"
-                className="mt-7 scroll-mt-24 rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6"
+                className="mt-8 scroll-mt-24 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-7"
             >
-                <h2 className="text-lg font-semibold text-slate-900">
-                    Products and equipment
-                </h2>
-                <p className="mt-1 text-sm leading-6 text-slate-600">
-                    Send a purchase or rental request. The office will confirm
-                    availability and next steps; payment is arranged directly
-                    with the office.
-                </p>
-                <div className="mt-5 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                <div className="flex flex-col justify-between gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-end">
+                    <div>
+                        <h2 className="text-xl font-semibold tracking-tight text-slate-950">
+                            Equipment marketplace
+                        </h2>
+                        <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">
+                            Buy what you need or request a rental. The office
+                            confirms availability and handles payment directly.
+                        </p>
+                    </div>
+                    <span className="w-fit rounded-full bg-[#fff4d8] px-3 py-1.5 text-xs font-bold tracking-wide text-amber-800 uppercase">
+                        Buy or rent
+                    </span>
+                </div>
+                <div className="mt-6 grid gap-6 md:grid-cols-2 2xl:grid-cols-3">
                     {listings.filter((listing) => listing.kind === 'product')
                         .length === 0 ? (
                         <p className="py-6 text-sm text-slate-600">
@@ -654,17 +671,17 @@ function ListingList({
     }
 
     return (
-        <ul className="mt-4 divide-y divide-slate-100">
+        <ul className="divide-y divide-[#dcebe5]">
             {listings.map((listing) => (
                 <li
                     key={listing.id}
-                    className="flex flex-col justify-between gap-3 py-4 sm:flex-row sm:items-center"
+                    className="flex flex-col justify-between gap-4 py-5 sm:flex-row sm:items-center"
                 >
                     {listing.image_path && (
                         <img
                             src={`/storage/${listing.image_path}`}
                             alt=""
-                            className="h-20 w-20 shrink-0 rounded-xl object-cover"
+                            className="h-20 w-20 shrink-0 rounded-2xl object-cover"
                         />
                     )}
                     <div>
@@ -678,7 +695,7 @@ function ListingList({
                     {officeEmail && (
                         <a
                             href={`mailto:${officeEmail}?subject=${encodeURIComponent(`Service inquiry: ${listing.name}`)}`}
-                            className="w-fit shrink-0 rounded-lg border border-sea px-3.5 py-2 text-sm font-semibold text-sea hover:bg-[#e6f2ed]"
+                            className="w-fit shrink-0 rounded-xl border border-sea px-3.5 py-2 text-sm font-semibold text-sea transition hover:bg-[#e6f2ed] focus-visible:ring-2 focus-visible:ring-[#f3bc57] focus-visible:ring-offset-2 focus-visible:outline-none"
                         >
                             Ask about service
                         </a>
@@ -691,28 +708,28 @@ function ListingList({
 
 function ProductListing({ listing }: { listing: Listing }) {
     return (
-        <article className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+        <article className="group overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:border-[#b8d5cb] hover:shadow-lg">
             <div className="relative bg-[#eef6f2]">
                 {listing.image_path && (
                     <img
                         src={`/storage/${listing.image_path}`}
                         alt={listing.name}
-                        className="h-52 w-full object-cover"
+                        className="h-60 w-full object-cover transition duration-300 group-hover:scale-[1.02]"
                     />
                 )}
                 {!listing.image_path && (
-                    <div className="flex h-52 items-center justify-center px-6 text-center text-sm font-medium text-sea-dark">
+                    <div className="flex h-60 items-center justify-center px-6 text-center text-sm font-medium text-sea-dark">
                         Product image coming soon
                     </div>
                 )}
-                <span className="absolute top-3 left-3 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-sea-dark shadow-sm">
+                <span className="absolute top-4 left-4 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-sea-dark shadow-sm">
                     {listing.stock > 0 ? 'Available' : 'Out of stock'}
                 </span>
             </div>
-            <div className="p-4">
+            <div className="p-5">
                 <div className="flex items-start justify-between gap-3">
                     <div>
-                        <h3 className="font-semibold text-slate-900">
+                        <h3 className="text-lg font-semibold tracking-tight text-slate-950">
                             {listing.name}
                         </h3>
                         <RatingStars rating={listing.rating} />
