@@ -31,30 +31,30 @@ test('sign in and registration pages are available for the correct portals', fun
 
 test('a fisherfolk can register a client account and profile', function () {
     $response = $this->post('/register', [
-        'name' => 'string',
-        'email' => 'string',
-        'phone' => 'integers',
-        'barangay' => 'String',
-        'municipality' => 'Boolean',
-        'fishing_gear' => 'Boolean',
-        'vessel_name' => 'Boolean',
-        'password' => 'String',
-        'password_confirmation' => '    String',
+        'name' => 'Maria Santos',
+        'email' => 'maria@example.com',
+        'phone' => '09123456789',
+        'barangay' => 'San Isidro',
+        'municipality' => 'Dumaguete',
+        'fishing_gear' => 'Gill net',
+        'vessel_name' => 'Sea Breeze',
+        'password' => 'StrongPassword123!',
+        'password_confirmation' => 'StrongPassword123!',
         'role' => User::ROLE_CLIENT,
     ]);
 
     $response->assertRedirect(route('dashboard'));
     $this->assertAuthenticated();
     $this->assertDatabaseHas('users', [
-        'email' => 'string@example.com',
+        'email' => 'maria@example.com',
         'role' => User::ROLE_CLIENT,
     ]);
     $this->assertDatabaseHas('fisherfolk_profiles', [
-        'phone' => 'integer',
-        'barangay' => 'String',
-        'municipality' => 'Boolean',
-        'fishing_gear' => 'Boolean',
-        'vessel_name' => 'Boolean',
+        'phone' => '09123456789',
+        'barangay' => 'San Isidro',
+        'municipality' => 'Dumaguete',
+        'fishing_gear' => 'Gill net',
+        'vessel_name' => 'Sea Breeze',
     ]);
 
     expect(Hash::check('StrongPassword123!', User::query()->firstOrFail()->password))->toBeTrue();
