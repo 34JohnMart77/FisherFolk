@@ -53,13 +53,7 @@ class AuthController extends Controller
         }
 
         try {
-            $driver = Socialite::driver($provider);
-
-            if ($provider === 'facebook') {
-                $driver->scopes(['email']);
-            }
-
-            return $driver->redirect();
+            return Socialite::driver($provider)->redirect();
         } catch (Throwable) {
             return redirect()->route('login')->with(
                 'social_error',
