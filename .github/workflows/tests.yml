@@ -34,6 +34,8 @@ jobs:
       DB_DATABASE: fisherfolk_assistance
       DB_USERNAME: root
       DB_PASSWORD: root
+      MYSQL_ATTR_SSL_CA: ''
+      MYSQL_ATTR_SSL_VERIFY_SERVER_CERT: 'false'
 
     steps:
       - name: Checkout code
