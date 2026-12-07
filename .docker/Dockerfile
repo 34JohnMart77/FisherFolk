@@ -7,7 +7,6 @@ FROM php:8.5-cli-bookworm AS build
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates libicu-dev libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libonig-dev libxml2-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j"$(nproc)" bcmath exif gd intl mbstring pdo_mysql xml zip \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
