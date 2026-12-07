@@ -1,4 +1,4 @@
-FROM node:22-bookworm-slim AS node
+FROM node:24-bookworm-slim AS node
 
 FROM composer:2 AS composer
 
