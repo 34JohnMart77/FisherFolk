@@ -5,7 +5,7 @@ FROM composer:2 AS composer
 FROM php:8.5-cli-bookworm AS build
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates libicu-dev libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libonig-dev libxml2-dev \
+    && apt-get install -y --no-install-recommends ca-certificates unzip libicu-dev libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libonig-dev libxml2-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && rm -rf /var/lib/apt/lists/*
 
