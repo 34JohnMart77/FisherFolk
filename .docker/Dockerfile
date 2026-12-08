@@ -17,7 +17,7 @@ COPY --from=node /usr/local /usr/local
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libzip-dev \
     && rm -rf /var/lib/apt/lists/* \
-    && docker-php-ext-install zip
+    && docker-php-ext-install -j1 bcmath exif gd intl mbstring opcache pdo_mysql xml zip
 
 WORKDIR /var/www/html
 COPY . .
