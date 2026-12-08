@@ -14,6 +14,10 @@ COPY --from=node /usr/local/bin/npm /usr/local/bin/npm
 COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
 COPY --from=composer /usr/bin/composer /usr/bin/composer
 COPY --from=node /usr/local /usr/local
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libzip-dev \
+    && rm -rf /var/lib/apt/lists/* \
+    && docker-php-ext-install zip
 
 WORKDIR /var/www/html
 COPY . .
