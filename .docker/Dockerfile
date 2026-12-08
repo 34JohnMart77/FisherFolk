@@ -17,7 +17,7 @@ COPY --from=node /usr/local /usr/local
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libzip-dev \
     && rm -rf /var/lib/apt/lists/* \
-    && docker-php-ext-install -j1 bcmath exif gd intl mbstring opcache pdo_mysql xml zip
+    && docker-php-ext-install -j1 bcmath exif gd intl mbstring pdo_mysql xml zip
 
 WORKDIR /var/www/html
 COPY . .
@@ -37,7 +37,7 @@ ENV APP_ENV=production \
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates nginx supervisor libicu-dev libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libonig-dev libxml2-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j1 bcmath exif gd intl mbstring opcache pdo_mysql xml zip \
+    && docker-php-ext-install -j1 bcmath exif gd intl mbstring pdo_mysql xml zip \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /var/www/html
