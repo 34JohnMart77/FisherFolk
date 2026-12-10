@@ -4,7 +4,6 @@ use Illuminate\Support\Str;
 use Pdo\Mysql;
 
 $mysqlHost = (string) env('DB_HOST', '127.0.0.1');
-$mysqlHost = env('DB_HOST', '127.0.0.1');
 $mysqlPort = env('DB_PORT', '3306');
 $mysqlUsername = env('DB_USERNAME', 'root');
 $isTiDbCloud = str_contains($mysqlHost, 'tidbcloud.com');
@@ -82,8 +81,8 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => $mysqlSslCa,
-                PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => $mysqlSslVerifyServerCert,
+                Mysql::ATTR_SSL_CA => $mysqlSslCa,
+                Mysql::ATTR_SSL_VERIFY_SERVER_CERT => $mysqlSslVerifyServerCert,
             ]) : [],
         ],
 
@@ -103,7 +102,7 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
 
