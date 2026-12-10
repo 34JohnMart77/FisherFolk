@@ -42,7 +42,7 @@ services:
         value: database
       - key: QUEUE_CONNECTION
         value: database
-      - key: RUN_MIGRATIONS
+      - key: RUN_MIGRATIONS_ON_STARTUP
         value: "true"
       - key: GOOGLE_CLIENT_ID
         sync: false
