@@ -20,7 +20,7 @@ $mysqlSslCa = env('MYSQL_ATTR_SSL_CA');
 $mysqlSslVerifyServerCert = env('MYSQL_ATTR_SSL_VERIFY_SERVER_CERT', false);
 
 if ($isTiDbCloud) {
-    $mysqlSslCa = $mysqlSslCa ?: '/etc/ssl/certs/ca-certificates.crt';
+    $mysqlSslCa = '/var/www/html/.docker/isrgrootx1.pem';
     $mysqlSslVerifyServerCert = true;
 }
 

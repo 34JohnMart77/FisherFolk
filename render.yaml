@@ -33,7 +33,7 @@ services:
       - key: DB_PASSWORD
         sync: false
       - key: MYSQL_ATTR_SSL_CA
-        value: /etc/ssl/certs/ca-certificates.crt
+        value: /var/www/html/.docker/isrgrootx1.pem
       - key: MYSQL_ATTR_SSL_VERIFY_SERVER_CERT
         value: "true"
       - key: SESSION_DRIVER
