@@ -43,7 +43,7 @@ services:
       - key: QUEUE_CONNECTION
         value: database
       - key: RUN_MIGRATIONS
-        value: "false"
+        value: "true"
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: GOOGLE_CLIENT_SECRET
