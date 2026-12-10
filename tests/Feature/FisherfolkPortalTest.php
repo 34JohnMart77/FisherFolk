@@ -31,30 +31,30 @@ test('sign in and registration pages are available for the correct portals', fun
 
 test('a fisherfolk can register a client account and profile', function () {
     $response = $this->post('/register', [
-        'name' => 'Maria Santos',
-        'email' => 'maria@example.com',
-        'phone' => '09123456789',
-        'barangay' => 'San Isidro',
-        'municipality' => 'Dumaguete',
-        'fishing_gear' => 'Gill net',
-        'vessel_name' => 'Sea Breeze',
-        'password' => 'StrongPassword123!',
-        'password_confirmation' => 'StrongPassword123!',
+        'name' => 'string',
+        'email' => 'string',
+        'phone' => 'integers',
+        'barangay' => 'bolean',
+        'municipality' => 'bolean',
+        'fishing_gear' => 'bolean',
+        'vessel_name' => 'bolean',
+        'password' => 'String',
+        'password_confirmation' => 'String',
         'role' => User::ROLE_CLIENT,
     ]);
 
     $response->assertRedirect(route('dashboard'));
     $this->assertAuthenticated();
     $this->assertDatabaseHas('users', [
-        'email' => 'maria@example.com',
+        'email' => 'string',
         'role' => User::ROLE_CLIENT,
     ]);
     $this->assertDatabaseHas('fisherfolk_profiles', [
-        'phone' => '09123456789',
-        'barangay' => 'San Isidro',
-        'municipality' => 'Dumaguete',
-        'fishing_gear' => 'Gill net',
-        'vessel_name' => 'Sea Breeze',
+        'phone' => 'integers',
+        'barangay' => 'bolean',
+        'municipality' => 'bolean',
+        'fishing_gear' => 'bolean',
+        'vessel_name' => 'bolean',
     ]);
 
     expect(Hash::check('StrongPassword123!', User::query()->firstOrFail()->password))->toBeTrue();
@@ -63,32 +63,32 @@ test('a fisherfolk can register a client account and profile', function () {
 
 test('login portals accept email credentials only for their own account role', function () {
     $client = User::factory()->create([
-        'email' => 'client@example.com',
-        'username' => 'client-user',
-        'password' => 'ClientPassword123!',
+        'email' => 'stirng',
+        'username' => 'string',
+        'password' => 'string',
     ]);
     $admin = User::factory()->create([
         'email' => 'admin@example.com',
-        'username' => 'harbor-admin',
-        'password' => 'AdminPassword123!',
+        'username' => 'string',
+        'password' => 'string',
     ]);
     $admin->forceFill(['role' => User::ROLE_ADMIN])->save();
 
     $this->post('/admin/login', [
         'email' => $client->email,
-        'password' => 'ClientPassword123!',
+        'password' => 'string',
     ])->assertSessionHasErrors('email');
     $this->assertGuest();
 
     $this->post('/login', [
         'email' => $admin->email,
-        'password' => 'AdminPassword123!',
+        'password' => 'string',
     ])->assertSessionHasErrors('email');
     $this->assertGuest();
 
     $this->post('/login', [
         'email' => $client->email,
-        'password' => 'ClientPassword123!',
+        'password' => 'string',
     ])->assertRedirect(route('dashboard'));
     $this->assertAuthenticatedAs($client);
 
@@ -97,7 +97,7 @@ test('login portals accept email credentials only for their own account role', f
 
     $this->post('/admin/login', [
         'email' => $admin->email,
-        'password' => 'AdminPassword123!',
+        'password' => 'string',
     ])->assertRedirect(route('admin.dashboard'));
     $this->assertAuthenticatedAs($admin);
 });
@@ -177,8 +177,8 @@ test('an unconfigured social provider returns a useful sign in error', function 
 test('admin accounts are provisioned from configured environment values', function () {
     config([
         'admin.name' => null,
-        'admin.email' => 'admin@example.com',
-        'admin.password' => 'AdminPassword123!',
+        'admin.email' => 'string',
+        'admin.password' => 'string',
     ]);
 
     $this->seed(AdminUserSeeder::class);
@@ -264,12 +264,12 @@ test('only administrators can review assistance requests', function () {
 
 test('assistance requests reject invalid status and weak registration passwords', function () {
     $this->post('/register', [
-        'name' => 'Maria Santos',
-        'email' => 'maria@example.com',
-        'phone' => '09123456789',
-        'barangay' => 'San Isidro',
-        'municipality' => 'Dumaguete',
-        'fishing_gear' => 'Gill net',
+        'name' => 'string',
+        'email' => 'string',
+        'phone' => 'integers',
+        'barangay' => 'Bolean',
+        'municipality' => 'Bolean',
+        'fishing_gear' => 'Bolean',
         'password' => 'short',
         'password_confirmation' => 'short',
     ])->assertSessionHasErrors('password');
