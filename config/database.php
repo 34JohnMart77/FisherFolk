@@ -5,10 +5,15 @@ use Pdo\Mysql;
 
 $mysqlHost = env('DB_HOST', '127.0.0.1');
 $mysqlPort = env('DB_PORT', '3306');
+$mysqlUsername = env('DB_USERNAME', 'root');
 $isTiDbCloud = str_contains($mysqlHost, 'tidbcloud.com');
 
 if ($isTiDbCloud && filter_var($mysqlPort, FILTER_VALIDATE_INT) === false) {
     $mysqlPort = '4000';
+}
+
+if ($isTiDbCloud && $mysqlUsername === 'root') {
+    $mysqlUsername = '2Wqr3G1NaqoaUxx.root';
 }
 
 $mysqlSslCa = env('MYSQL_ATTR_SSL_CA');
@@ -66,7 +71,7 @@ return [
             'host' => $mysqlHost,
             'port' => $mysqlPort,
             'database' => env('DB_DATABASE', 'laravel'),
-            'username' => env('DB_USERNAME', 'root'),
+            'username' => $mysqlUsername,
             'password' => env('DB_PASSWORD', ''),
             'unix_socket' => env('DB_SOCKET', ''),
             'charset' => env('DB_CHARSET', 'utf8mb4'),

@@ -29,7 +29,7 @@ services:
       - key: DB_DATABASE
         sync: false
       - key: DB_USERNAME
-        sync: false
+        value: 2Wqr3G1NaqoaUxx.root
       - key: DB_PASSWORD
         sync: false
       - key: MYSQL_ATTR_SSL_CA
