@@ -67,7 +67,7 @@ return [
 
         'mysql' => [
             'driver' => 'mysql',
-            'url' => env('DB_URL'),
+            'url' => $isTiDbCloud ? null : env('DB_URL'),
             'host' => $mysqlHost,
             'port' => $mysqlPort,
             'database' => env('DB_DATABASE', 'laravel'),
