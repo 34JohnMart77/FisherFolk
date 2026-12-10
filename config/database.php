@@ -3,6 +3,22 @@
 use Illuminate\Support\Str;
 use Pdo\Mysql;
 
+$mysqlHost = env('DB_HOST', '127.0.0.1');
+$mysqlPort = env('DB_PORT', '3306');
+$isTiDbCloud = str_contains($mysqlHost, 'tidbcloud.com');
+
+if ($isTiDbCloud && filter_var($mysqlPort, FILTER_VALIDATE_INT) === false) {
+    $mysqlPort = '4000';
+}
+
+$mysqlSslCa = env('MYSQL_ATTR_SSL_CA');
+$mysqlSslVerifyServerCert = env('MYSQL_ATTR_SSL_VERIFY_SERVER_CERT', false);
+
+if ($isTiDbCloud) {
+    $mysqlSslCa = $mysqlSslCa ?: '/etc/ssl/certs/ca-certificates.crt';
+    $mysqlSslVerifyServerCert = true;
+}
+
 return [
 
     /*
@@ -47,8 +63,8 @@ return [
         'mysql' => [
             'driver' => 'mysql',
             'url' => env('DB_URL'),
-            'host' => env('DB_HOST', '127.0.0.1'),
-            'port' => env('DB_PORT', '3306'),
+            'host' => $mysqlHost,
+            'port' => $mysqlPort,
             'database' => env('DB_DATABASE', 'laravel'),
             'username' => env('DB_USERNAME', 'root'),
             'password' => env('DB_PASSWORD', ''),
@@ -60,8 +76,8 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
-                Mysql::ATTR_SSL_VERIFY_SERVER_CERT => env('MYSQL_ATTR_SSL_VERIFY_SERVER_CERT', false),
+                Mysql::ATTR_SSL_CA => $mysqlSslCa,
+                Mysql::ATTR_SSL_VERIFY_SERVER_CERT => $mysqlSslVerifyServerCert,
             ]) : [],
         ],
 
