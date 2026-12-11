@@ -13,6 +13,11 @@ if [ "${RUN_MIGRATIONS_ON_STARTUP:-true}" = "true" ]; then
 fi
 
 php artisan storage:link
+
+if [ "${SEED_MARKETPLACE_INVENTORY:-true}" = "true" ]; then
+    php artisan db:seed --class=Database\\Seeders\\MarketplaceInventorySeeder --force
+fi
+
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache

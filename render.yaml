@@ -44,6 +44,8 @@ services:
         value: database
       - key: RUN_MIGRATIONS_ON_STARTUP
         value: "true"
+      - key: SEED_MARKETPLACE_INVENTORY
+        value: "true"
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: GOOGLE_CLIENT_SECRET
