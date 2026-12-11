@@ -18,6 +18,10 @@ if [ "${SEED_MARKETPLACE_INVENTORY:-true}" = "true" ]; then
     php artisan db:seed --class=Database\\Seeders\\MarketplaceInventorySeeder --force
 fi
 
+if [ -n "${ADMIN_EMAIL:-}" ] && [ -n "${ADMIN_PASSWORD:-}" ]; then
+    php artisan db:seed --class=Database\\Seeders\\AdminUserSeeder --force
+fi
+
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
